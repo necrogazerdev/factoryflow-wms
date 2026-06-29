@@ -21,9 +21,10 @@ const menuGroups = [
     items: [
       { label: 'Raw Material Receiving', path: '/receiving' },
       { label: 'Incoming QC', path: '/qc' },
-      { label: 'Production', path: '/production' },
+      { label: 'Put Away', path: '/put-away' },
       { label: 'Inventory', path: '/inventory' },
       { label: 'Stock Movement', path: '/stock-movement' },
+      { label: 'Production', path: '/production' },
       { label: 'Delivery Orders', path: '/delivery-orders' },
       { label: 'Users', path: '/users' },
     ],

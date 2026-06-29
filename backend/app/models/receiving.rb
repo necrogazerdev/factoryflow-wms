@@ -2,6 +2,7 @@ class Receiving < ApplicationRecord
   belongs_to :supplier
   has_many :receiving_items, dependent: :destroy
   has_many :quality_checks, dependent: :destroy
+  has_many :stock_movements, dependent: :nullify
 
   STATUSES = %w[draft received qc_pending qc_completed partially_accepted rejected completed cancelled].freeze
 
@@ -41,6 +42,15 @@ class Receiving < ApplicationRecord
                   end
 
     update!(status: next_status)
+  end
+
+  def refresh_put_away_status!
+    return unless %w[qc_completed partially_accepted completed].include?(status)
+
+    receivable_items = receiving_items.select { |item| item.accepted_quantity.to_d.positive? }
+    return if receivable_items.empty?
+
+    update!(status: "completed") if receivable_items.all?(&:put_away_completed?)
   end
 
   private

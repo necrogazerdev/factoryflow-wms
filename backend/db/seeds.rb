@@ -133,3 +133,27 @@ packaging_receiving.save!
 end
 
 puts "Done Phase 3. Receivings: #{Receiving.count}, Receiving Items: #{ReceivingItem.count}, Quality Checks: #{QualityCheck.count}"
+
+puts "Seeding Phase 4 put away queue sample data..."
+
+sample_espresso_item = ReceivingItem.find_by(receiving: sample_receiving, item: espresso)
+if sample_espresso_item&.qc_status == "pending"
+  sample_espresso_item.apply_incoming_qc!(
+    accepted_quantity: sample_espresso_item.received_quantity,
+    rejected_quantity: 0,
+    notes: "Seeded as QC passed for put away demo."
+  )
+end
+
+sample_gula_item = ReceivingItem.find_by(receiving: sample_receiving, item: gula_aren)
+if sample_gula_item&.qc_status == "pending"
+  accepted_quantity = [sample_gula_item.received_quantity - 1, 0].max
+  rejected_quantity = sample_gula_item.received_quantity - accepted_quantity
+  sample_gula_item.apply_incoming_qc!(
+    accepted_quantity: accepted_quantity,
+    rejected_quantity: rejected_quantity,
+    notes: "Seeded as partial pass for put away demo."
+  )
+end
+
+puts "Done Phase 4. Put Away Queue: #{ReceivingItem.put_away_queue.count}, Inventories: #{Inventory.count}, Stock Movements: #{StockMovement.count}"

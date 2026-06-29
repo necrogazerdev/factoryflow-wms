@@ -19,13 +19,20 @@ Rails.application.routes.draw do
         end
       end
 
-      resources :receiving_items, only: [:show, :create, :update, :destroy] do
+      resources :receiving_items, only: [:index, :show, :create, :update, :destroy] do
+        collection do
+          get :put_away_queue
+        end
+
         member do
           post :incoming_qc
+          post :put_away
         end
       end
 
       resources :quality_checks, only: [:index, :show]
+      resources :inventories, only: [:index, :show]
+      resources :stock_movements, only: [:index, :show]
     end
   end
 end
