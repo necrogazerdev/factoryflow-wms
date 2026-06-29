@@ -41,6 +41,25 @@ Rails.application.routes.draw do
           post :cancel
         end
       end
+
+      resources :material_issues do
+        collection do
+          get :issue_queue
+        end
+
+        member do
+          post :issue
+          post :cancel
+        end
+      end
+
+      resources :production_batches, only: [:index, :show] do
+        member do
+          post :start
+          post :cancel
+        end
+      end
+
     end
   end
 end

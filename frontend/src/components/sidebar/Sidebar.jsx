@@ -26,6 +26,8 @@ const menuGroups = [
       { label: 'Stock Movement', path: '/stock-movement' },
       { label: 'Recipe / BOM', path: '/recipes' },
       { label: 'Production Requests', path: '/production-requests' },
+      { label: 'Material Issue', path: '/material-issue' },
+      { label: 'Production Batches', path: '/production-batches' },
       { label: 'Delivery Orders', path: '/delivery-orders' },
       { label: 'Users', path: '/users' },
     ],

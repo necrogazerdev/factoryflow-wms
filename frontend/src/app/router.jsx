@@ -19,6 +19,8 @@ import InventoryListPage from '../domains/inventory/InventoryListPage.jsx';
 import StockMovementPage from '../domains/stock-movement/StockMovementPage.jsx';
 import RecipesPage from '../domains/manufacturing/RecipesPage.jsx';
 import ProductionRequestsPage from '../domains/manufacturing/ProductionRequestsPage.jsx';
+import MaterialIssuePage from '../domains/material-issue/MaterialIssuePage.jsx';
+import ProductionBatchesPage from '../domains/production-batch/ProductionBatchesPage.jsx';
 
 const router = createBrowserRouter([
   {
@@ -106,6 +108,14 @@ const router = createBrowserRouter([
       {
         path: 'production',
         element: <ProductionRequestsPage />,
+      },
+      {
+        path: 'material-issue',
+        element: <MaterialIssuePage />,
+      },
+      {
+        path: 'production-batches',
+        element: <ProductionBatchesPage />,
       },
       {
         path: 'inventory',

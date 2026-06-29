@@ -695,3 +695,23 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+.status-badge.approved,
+.status-badge.material_issued,
+.status-badge.issued {
+  background: #cff4fc;
+  color: #055160;
+}
+
+.status-badge.ready,
+.status-badge.in_progress {
+  background: #d1e7dd;
+  color: #0f5132;
+}
+
+.status-badge.waiting_material,
+.status-badge.shortage,
+.status-badge.partial {
+  background: #fff3cd;
+  color: #856404;
+}

@@ -14,6 +14,8 @@ export const PRODUCTION_STATUSES = [
   { value: 'waiting_material', label: 'Waiting Material' },
   { value: 'ready', label: 'Ready' },
   { value: 'approved', label: 'Approved' },
+  { value: 'in_progress', label: 'In Progress' },
+  { value: 'completed', label: 'Completed' },
   { value: 'cancelled', label: 'Cancelled' },
 ];
 
@@ -28,3 +30,21 @@ export function formatDecimal(value) {
 export function formatLabel(value = '') {
   return value.replaceAll('_', ' ');
 }
+
+
+export const MATERIAL_ISSUE_STATUSES = [
+  { value: '', label: 'All Status' },
+  { value: 'draft', label: 'Draft' },
+  { value: 'issued', label: 'Issued' },
+  { value: 'cancelled', label: 'Cancelled' },
+];
+
+export const PRODUCTION_BATCH_STATUSES = [
+  { value: '', label: 'All Status' },
+  { value: 'material_issued', label: 'Material Issued' },
+  { value: 'in_progress', label: 'In Progress' },
+  { value: 'finished', label: 'Finished' },
+  { value: 'qc_pending', label: 'QC Pending' },
+  { value: 'completed', label: 'Completed' },
+  { value: 'cancelled', label: 'Cancelled' },
+];
