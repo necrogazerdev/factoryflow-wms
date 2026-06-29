@@ -1,9 +1,10 @@
 class Supplier < ApplicationRecord
+  has_many :receivings, dependent: :restrict_with_error
+
   STATUSES = %w[active inactive].freeze
 
-  validates :name, presence: true
   validates :code, presence: true, uniqueness: { case_sensitive: false }
-  validates :email, format: { with: URI::MailTo::EMAIL_REGEXP }, allow_blank: true
+  validates :name, presence: true
   validates :status, inclusion: { in: STATUSES }
 
   before_validation :normalize_code
