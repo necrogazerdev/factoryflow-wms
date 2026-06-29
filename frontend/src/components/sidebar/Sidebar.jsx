@@ -1,17 +1,33 @@
 import { NavLink } from 'react-router-dom';
 
-const menuItems = [
-  { label: 'Dashboard', path: '/dashboard' },
-  { label: 'Master Items', path: '/master-items' },
-  { label: 'Suppliers', path: '/suppliers' },
-  { label: 'Warehouse Locations', path: '/warehouse-locations' },
-  { label: 'Receiving', path: '/receiving' },
-  { label: 'QC', path: '/qc' },
-  { label: 'Production', path: '/production' },
-  { label: 'Inventory', path: '/inventory' },
-  { label: 'Stock Movement', path: '/stock-movement' },
-  { label: 'Delivery Orders', path: '/delivery-orders' },
-  { label: 'Users', path: '/users' },
+const menuGroups = [
+  {
+    label: 'Main',
+    items: [{ label: 'Dashboard', path: '/dashboard' }],
+  },
+  {
+    label: 'Master Data',
+    items: [
+      { label: 'Units', path: '/units' },
+      { label: 'Item Categories', path: '/item-categories' },
+      { label: 'Items', path: '/items' },
+      { label: 'Suppliers', path: '/suppliers' },
+      { label: 'Warehouses', path: '/warehouses' },
+      { label: 'Locations', path: '/locations' },
+    ],
+  },
+  {
+    label: 'Operations',
+    items: [
+      { label: 'Receiving', path: '/receiving' },
+      { label: 'QC', path: '/qc' },
+      { label: 'Production', path: '/production' },
+      { label: 'Inventory', path: '/inventory' },
+      { label: 'Stock Movement', path: '/stock-movement' },
+      { label: 'Delivery Orders', path: '/delivery-orders' },
+      { label: 'Users', path: '/users' },
+    ],
+  },
 ];
 
 function Sidebar() {
@@ -26,16 +42,21 @@ function Sidebar() {
       </div>
 
       <nav className="sidebar-menu">
-        {menuItems.map((item) => (
-          <NavLink
-            key={item.path}
-            to={item.path}
-            className={({ isActive }) =>
-              isActive ? 'sidebar-link active' : 'sidebar-link'
-            }
-          >
-            {item.label}
-          </NavLink>
+        {menuGroups.map((group) => (
+          <div className="sidebar-group" key={group.label}>
+            <span className="sidebar-group-label">{group.label}</span>
+            {group.items.map((item) => (
+              <NavLink
+                key={item.path}
+                to={item.path}
+                className={({ isActive }) =>
+                  isActive ? 'sidebar-link active' : 'sidebar-link'
+                }
+              >
+                {item.label}
+              </NavLink>
+            ))}
+          </div>
         ))}
       </nav>
     </aside>
