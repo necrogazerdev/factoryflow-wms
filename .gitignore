@@ -1,0 +1,36 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Env
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+log/*
+
+# Node
+node_modules/
+dist/
+.vite/
+
+# Rails
+/backend/tmp/*
+/backend/log/*
+/backend/storage/*
+/backend/public/assets
+/backend/public/packs
+/backend/.bundle
+/backend/vendor/bundle
+/backend/db/*.sqlite3
+/backend/db/*.sqlite3-journal
+
+# Ruby
+*.gem
+.ruby-gemset
+
+# Editor
+.vscode/
+.idea/

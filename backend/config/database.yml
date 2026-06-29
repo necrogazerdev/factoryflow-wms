@@ -1,0 +1,21 @@
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS", 5) %>
+  username: <%= ENV.fetch("DB_USERNAME", ENV["USER"]) %>
+  password: <%= ENV.fetch("DB_PASSWORD", "") %>
+  host: <%= ENV.fetch("DB_HOST", "localhost") %>
+
+development:
+  <<: *default
+  database: factoryflow_wms_development
+
+test:
+  <<: *default
+  database: factoryflow_wms_test
+
+production:
+  <<: *default
+  database: <%= ENV.fetch("DATABASE_NAME", "factoryflow_wms_production") %>
+  username: <%= ENV.fetch("DB_USERNAME", "factoryflow_wms") %>
+  password: <%= ENV["DB_PASSWORD"] %>
