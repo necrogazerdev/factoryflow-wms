@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_06_29_170200) do
+ActiveRecord::Schema[7.0].define(version: 2026_06_29_180300) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -78,6 +78,44 @@ ActiveRecord::Schema[7.0].define(version: 2026_06_29_170200) do
     t.index ["warehouse_id"], name: "index_locations_on_warehouse_id"
   end
 
+  create_table "production_request_materials", force: :cascade do |t|
+    t.bigint "production_request_id", null: false
+    t.bigint "recipe_material_id"
+    t.bigint "item_id", null: false
+    t.bigint "unit_id", null: false
+    t.decimal "required_quantity", precision: 14, scale: 3, default: "0.0", null: false
+    t.decimal "available_quantity", precision: 14, scale: 3, default: "0.0", null: false
+    t.decimal "shortage_quantity", precision: 14, scale: 3, default: "0.0", null: false
+    t.string "status", default: "available", null: false
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["item_id"], name: "index_production_request_materials_on_item_id"
+    t.index ["production_request_id", "item_id"], name: "idx_pr_materials_request_item", unique: true
+    t.index ["production_request_id"], name: "index_production_request_materials_on_production_request_id"
+    t.index ["recipe_material_id"], name: "index_production_request_materials_on_recipe_material_id"
+    t.index ["status"], name: "index_production_request_materials_on_status"
+    t.index ["unit_id"], name: "index_production_request_materials_on_unit_id"
+  end
+
+  create_table "production_requests", force: :cascade do |t|
+    t.string "request_number", null: false
+    t.bigint "recipe_id", null: false
+    t.bigint "finished_good_id", null: false
+    t.decimal "target_quantity", precision: 14, scale: 3, default: "0.0", null: false
+    t.string "status", default: "draft", null: false
+    t.date "requested_date", null: false
+    t.date "planned_start_date"
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["finished_good_id"], name: "index_production_requests_on_finished_good_id"
+    t.index ["recipe_id"], name: "index_production_requests_on_recipe_id"
+    t.index ["request_number"], name: "index_production_requests_on_request_number", unique: true
+    t.index ["requested_date"], name: "index_production_requests_on_requested_date"
+    t.index ["status"], name: "index_production_requests_on_status"
+  end
+
   create_table "quality_checks", force: :cascade do |t|
     t.string "qc_number", null: false
     t.string "qc_type", null: false
@@ -140,6 +178,36 @@ ActiveRecord::Schema[7.0].define(version: 2026_06_29_170200) do
     t.index ["receiving_number"], name: "index_receivings_on_receiving_number", unique: true
     t.index ["status"], name: "index_receivings_on_status"
     t.index ["supplier_id"], name: "index_receivings_on_supplier_id"
+  end
+
+  create_table "recipe_materials", force: :cascade do |t|
+    t.bigint "recipe_id", null: false
+    t.bigint "material_item_id", null: false
+    t.bigint "unit_id", null: false
+    t.decimal "quantity", precision: 14, scale: 6, default: "0.0", null: false
+    t.string "material_role", default: "ingredient", null: false
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["material_item_id"], name: "index_recipe_materials_on_material_item_id"
+    t.index ["material_role"], name: "index_recipe_materials_on_material_role"
+    t.index ["recipe_id", "material_item_id"], name: "idx_recipe_materials_recipe_item", unique: true
+    t.index ["recipe_id"], name: "index_recipe_materials_on_recipe_id"
+    t.index ["unit_id"], name: "index_recipe_materials_on_unit_id"
+  end
+
+  create_table "recipes", force: :cascade do |t|
+    t.bigint "finished_good_id", null: false
+    t.string "name", null: false
+    t.string "version", default: "v1", null: false
+    t.decimal "output_quantity", precision: 14, scale: 3, default: "1.0", null: false
+    t.string "status", default: "active", null: false
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["finished_good_id", "version"], name: "index_recipes_on_finished_good_id_and_version", unique: true
+    t.index ["finished_good_id"], name: "index_recipes_on_finished_good_id"
+    t.index ["status"], name: "index_recipes_on_status"
   end
 
   create_table "stock_movements", force: :cascade do |t|
@@ -215,6 +283,12 @@ ActiveRecord::Schema[7.0].define(version: 2026_06_29_170200) do
   add_foreign_key "items", "item_categories"
   add_foreign_key "items", "units"
   add_foreign_key "locations", "warehouses"
+  add_foreign_key "production_request_materials", "items"
+  add_foreign_key "production_request_materials", "production_requests"
+  add_foreign_key "production_request_materials", "recipe_materials"
+  add_foreign_key "production_request_materials", "units"
+  add_foreign_key "production_requests", "items", column: "finished_good_id"
+  add_foreign_key "production_requests", "recipes"
   add_foreign_key "quality_checks", "items"
   add_foreign_key "quality_checks", "receiving_items"
   add_foreign_key "quality_checks", "receivings"
@@ -222,6 +296,10 @@ ActiveRecord::Schema[7.0].define(version: 2026_06_29_170200) do
   add_foreign_key "receiving_items", "receivings"
   add_foreign_key "receiving_items", "units"
   add_foreign_key "receivings", "suppliers"
+  add_foreign_key "recipe_materials", "items", column: "material_item_id"
+  add_foreign_key "recipe_materials", "recipes"
+  add_foreign_key "recipe_materials", "units"
+  add_foreign_key "recipes", "items", column: "finished_good_id"
   add_foreign_key "stock_movements", "inventories"
   add_foreign_key "stock_movements", "items"
   add_foreign_key "stock_movements", "locations", column: "destination_location_id"

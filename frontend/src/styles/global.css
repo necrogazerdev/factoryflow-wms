@@ -609,3 +609,89 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+.section-divider {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--ff-border);
+}
+
+.section-divider span {
+  display: block;
+  margin-top: 4px;
+  color: var(--ff-muted);
+  font-size: 0.86rem;
+}
+
+.recipe-material-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.recipe-material-row {
+  display: grid;
+  grid-template-columns: minmax(260px, 1.5fr) minmax(160px, 0.75fr) minmax(180px, 0.8fr) auto;
+  gap: 12px;
+  align-items: end;
+  padding: 14px;
+  border: 1px solid var(--ff-border);
+  border-radius: 16px;
+  background: #fffaf4;
+}
+
+.recipe-material-row small,
+.material-preview td span,
+.expanded-row td span,
+.master-data-table td span {
+  display: block;
+  margin-top: 4px;
+  color: var(--ff-muted);
+  font-size: 0.78rem;
+}
+
+.material-preview {
+  padding: 14px;
+  border: 1px dashed var(--ff-border);
+  border-radius: 16px;
+  background: #fffaf4;
+}
+
+.expanded-row > td {
+  background: #fffaf4;
+}
+
+.status-badge.waiting_material,
+.status-badge.shortage {
+  background: #fff3cd;
+  color: #856404;
+}
+
+.status-badge.ready,
+.status-badge.available,
+.status-badge.approved {
+  background: #d1e7dd;
+  color: #0f5132;
+}
+
+@media (max-width: 1180px) {
+  .recipe-material-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .section-divider {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .recipe-material-row {
+    grid-template-columns: 1fr;
+  }
+}

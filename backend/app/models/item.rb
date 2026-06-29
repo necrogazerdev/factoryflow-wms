@@ -5,6 +5,9 @@ class Item < ApplicationRecord
   has_many :quality_checks, dependent: :nullify
   has_many :inventories, dependent: :restrict_with_error
   has_many :stock_movements, dependent: :restrict_with_error
+  has_many :recipes, foreign_key: :finished_good_id, dependent: :restrict_with_error
+  has_many :recipe_materials, foreign_key: :material_item_id, dependent: :restrict_with_error
+  has_many :production_requests, foreign_key: :finished_good_id, dependent: :restrict_with_error
 
   ITEM_TYPES = %w[raw_material packaging_material semi_finished_good finished_good].freeze
   STATUSES = %w[active inactive].freeze

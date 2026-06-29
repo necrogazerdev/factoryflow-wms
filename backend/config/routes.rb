@@ -33,6 +33,14 @@ Rails.application.routes.draw do
       resources :quality_checks, only: [:index, :show]
       resources :inventories, only: [:index, :show]
       resources :stock_movements, only: [:index, :show]
+      resources :recipes
+      resources :production_requests do
+        member do
+          post :recalculate
+          post :approve
+          post :cancel
+        end
+      end
     end
   end
 end
