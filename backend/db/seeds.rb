@@ -319,3 +319,18 @@ shortage_request.save!
 shortage_request.refresh_material_requirements!
 
 puts "Done Phase 5. Recipes: #{Recipe.count}, Recipe Materials: #{RecipeMaterial.count}, Production Requests: #{ProductionRequest.count}"
+
+puts "Seeding Phase 6 Material Issue and Production Batch sample data..."
+
+if MaterialIssue.where(production_request: ready_request, status: "issued").none?
+  ready_request.assign_attributes(
+    status: "draft",
+    target_quantity: 500,
+    notes: "Seeded approved production request ready for material issue."
+  )
+  ready_request.save!
+  ready_request.refresh_material_requirements!
+  ready_request.approve! if ready_request.status == "ready"
+end
+
+puts "Done Phase 6. Material Issue Queue: #{MaterialIssue.issue_queue.count}, Material Issues: #{MaterialIssue.count}, Production Batches: #{ProductionBatch.count}"

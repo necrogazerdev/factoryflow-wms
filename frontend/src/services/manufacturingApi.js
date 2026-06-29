@@ -54,6 +54,46 @@ export const manufacturingApi = {
     const response = await apiClient.post(`/api/v1/production_requests/${id}/cancel`);
     return response.data?.data;
   },
+
+  async materialIssues(params = {}) {
+    const response = await apiClient.get('/api/v1/material_issues', { params });
+    return response.data?.data || [];
+  },
+
+  async materialIssueQueue(params = {}) {
+    const response = await apiClient.get('/api/v1/material_issues/issue_queue', { params });
+    return response.data?.data || [];
+  },
+
+  async createMaterialIssue(payload) {
+    const response = await apiClient.post('/api/v1/material_issues', { material_issue: payload });
+    return response.data?.data;
+  },
+
+  async issueMaterialIssue(id) {
+    const response = await apiClient.post(`/api/v1/material_issues/${id}/issue`);
+    return response.data;
+  },
+
+  async cancelMaterialIssue(id) {
+    const response = await apiClient.post(`/api/v1/material_issues/${id}/cancel`);
+    return response.data?.data;
+  },
+
+  async productionBatches(params = {}) {
+    const response = await apiClient.get('/api/v1/production_batches', { params });
+    return response.data?.data || [];
+  },
+
+  async startProductionBatch(id) {
+    const response = await apiClient.post(`/api/v1/production_batches/${id}/start`);
+    return response.data?.data;
+  },
+
+  async cancelProductionBatch(id) {
+    const response = await apiClient.post(`/api/v1/production_batches/${id}/cancel`);
+    return response.data?.data;
+  },
 };
 
 export default manufacturingApi;

@@ -3,7 +3,7 @@ class ProductionRequest < ApplicationRecord
   belongs_to :finished_good, class_name: "Item"
   has_many :production_request_materials, dependent: :destroy
 
-  STATUSES = %w[draft waiting_material ready approved cancelled].freeze
+  STATUSES = %w[draft waiting_material ready approved in_progress completed cancelled].freeze
 
   validates :request_number, presence: true, uniqueness: { case_sensitive: false }
   validates :target_quantity, numericality: { greater_than: 0 }
@@ -48,7 +48,7 @@ class ProductionRequest < ApplicationRecord
   end
 
   def refresh_material_status!
-    return if %w[approved cancelled].include?(status)
+    return if %w[approved in_progress completed cancelled].include?(status)
 
     next_status = production_request_materials.any? { |material| material.shortage_quantity.to_d.positive? } ? "waiting_material" : "ready"
     update!(status: next_status)

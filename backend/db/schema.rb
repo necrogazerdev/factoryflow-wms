@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_06_29_180300) do
+ActiveRecord::Schema[7.0].define(version: 2026_06_29_190300) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -76,6 +76,85 @@ ActiveRecord::Schema[7.0].define(version: 2026_06_29_180300) do
     t.index ["status"], name: "index_locations_on_status"
     t.index ["warehouse_id", "code"], name: "index_locations_on_warehouse_id_and_code", unique: true
     t.index ["warehouse_id"], name: "index_locations_on_warehouse_id"
+  end
+
+  create_table "material_issue_items", force: :cascade do |t|
+    t.bigint "material_issue_id", null: false
+    t.bigint "production_request_material_id", null: false
+    t.bigint "item_id", null: false
+    t.bigint "unit_id", null: false
+    t.bigint "inventory_id", null: false
+    t.bigint "source_location_id", null: false
+    t.decimal "required_quantity", precision: 14, scale: 3, default: "0.0", null: false
+    t.decimal "issue_quantity", precision: 14, scale: 3, default: "0.0", null: false
+    t.string "lot_number"
+    t.date "expiry_date"
+    t.string "status", default: "pending", null: false
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["inventory_id"], name: "index_material_issue_items_on_inventory_id"
+    t.index ["item_id"], name: "index_material_issue_items_on_item_id"
+    t.index ["material_issue_id", "item_id"], name: "index_material_issue_items_on_material_issue_id_and_item_id"
+    t.index ["material_issue_id"], name: "index_material_issue_items_on_material_issue_id"
+    t.index ["production_request_material_id"], name: "index_material_issue_items_on_production_request_material_id"
+    t.index ["source_location_id"], name: "index_material_issue_items_on_source_location_id"
+    t.index ["status"], name: "index_material_issue_items_on_status"
+    t.index ["unit_id"], name: "index_material_issue_items_on_unit_id"
+  end
+
+  create_table "material_issues", force: :cascade do |t|
+    t.string "issue_number", null: false
+    t.bigint "production_request_id", null: false
+    t.string "status", default: "draft", null: false
+    t.datetime "issued_at"
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["issue_number"], name: "index_material_issues_on_issue_number", unique: true
+    t.index ["production_request_id"], name: "index_material_issues_on_production_request_id"
+    t.index ["status"], name: "index_material_issues_on_status"
+  end
+
+  create_table "production_batch_materials", force: :cascade do |t|
+    t.bigint "production_batch_id", null: false
+    t.bigint "material_issue_item_id"
+    t.bigint "item_id", null: false
+    t.bigint "unit_id", null: false
+    t.decimal "quantity_used", precision: 14, scale: 3, default: "0.0", null: false
+    t.string "lot_number"
+    t.date "expiry_date"
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["item_id"], name: "index_production_batch_materials_on_item_id"
+    t.index ["material_issue_item_id"], name: "index_production_batch_materials_on_material_issue_item_id"
+    t.index ["production_batch_id", "item_id"], name: "idx_batch_materials_on_batch_and_item"
+    t.index ["production_batch_id"], name: "index_production_batch_materials_on_production_batch_id"
+    t.index ["unit_id"], name: "index_production_batch_materials_on_unit_id"
+  end
+
+  create_table "production_batches", force: :cascade do |t|
+    t.string "batch_number", null: false
+    t.bigint "production_request_id", null: false
+    t.bigint "material_issue_id"
+    t.bigint "recipe_id", null: false
+    t.bigint "finished_good_id", null: false
+    t.decimal "target_quantity", precision: 14, scale: 3, default: "0.0", null: false
+    t.decimal "actual_output_quantity", precision: 14, scale: 3, default: "0.0", null: false
+    t.decimal "rejected_quantity", precision: 14, scale: 3, default: "0.0", null: false
+    t.string "status", default: "material_issued", null: false
+    t.date "start_date"
+    t.date "end_date"
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["batch_number"], name: "index_production_batches_on_batch_number", unique: true
+    t.index ["finished_good_id"], name: "index_production_batches_on_finished_good_id"
+    t.index ["material_issue_id"], name: "index_production_batches_on_material_issue_id"
+    t.index ["production_request_id"], name: "index_production_batches_on_production_request_id"
+    t.index ["recipe_id"], name: "index_production_batches_on_recipe_id"
+    t.index ["status"], name: "index_production_batches_on_status"
   end
 
   create_table "production_request_materials", force: :cascade do |t|
@@ -283,6 +362,21 @@ ActiveRecord::Schema[7.0].define(version: 2026_06_29_180300) do
   add_foreign_key "items", "item_categories"
   add_foreign_key "items", "units"
   add_foreign_key "locations", "warehouses"
+  add_foreign_key "material_issue_items", "inventories"
+  add_foreign_key "material_issue_items", "items"
+  add_foreign_key "material_issue_items", "locations", column: "source_location_id"
+  add_foreign_key "material_issue_items", "material_issues"
+  add_foreign_key "material_issue_items", "production_request_materials"
+  add_foreign_key "material_issue_items", "units"
+  add_foreign_key "material_issues", "production_requests"
+  add_foreign_key "production_batch_materials", "items"
+  add_foreign_key "production_batch_materials", "material_issue_items"
+  add_foreign_key "production_batch_materials", "production_batches"
+  add_foreign_key "production_batch_materials", "units"
+  add_foreign_key "production_batches", "items", column: "finished_good_id"
+  add_foreign_key "production_batches", "material_issues"
+  add_foreign_key "production_batches", "production_requests"
+  add_foreign_key "production_batches", "recipes"
   add_foreign_key "production_request_materials", "items"
   add_foreign_key "production_request_materials", "production_requests"
   add_foreign_key "production_request_materials", "recipe_materials"
