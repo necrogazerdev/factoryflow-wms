@@ -4,6 +4,12 @@ import AdminLayout from '../layouts/AdminLayout.jsx';
 import LoginPage from '../domains/auth/LoginPage.jsx';
 import DashboardPage from '../domains/dashboard/DashboardPage.jsx';
 import PlaceholderPage from '../components/placeholders/PlaceholderPage.jsx';
+import UnitsPage from '../domains/master-data/UnitsPage.jsx';
+import ItemCategoriesPage from '../domains/master-data/ItemCategoriesPage.jsx';
+import ItemsPage from '../domains/master-data/ItemsPage.jsx';
+import SuppliersPage from '../domains/master-data/SuppliersPage.jsx';
+import WarehousesPage from '../domains/master-data/WarehousesPage.jsx';
+import LocationsPage from '../domains/master-data/LocationsPage.jsx';
 
 const router = createBrowserRouter([
   {
@@ -29,16 +35,36 @@ const router = createBrowserRouter([
         element: <DashboardPage />,
       },
       {
+        path: 'units',
+        element: <UnitsPage />,
+      },
+      {
+        path: 'item-categories',
+        element: <ItemCategoriesPage />,
+      },
+      {
+        path: 'items',
+        element: <ItemsPage />,
+      },
+      {
         path: 'master-items',
-        element: <PlaceholderPage title="Master Items" />,
+        element: <Navigate to="/items" replace />,
       },
       {
         path: 'suppliers',
-        element: <PlaceholderPage title="Suppliers" />,
+        element: <SuppliersPage />,
+      },
+      {
+        path: 'warehouses',
+        element: <WarehousesPage />,
+      },
+      {
+        path: 'locations',
+        element: <LocationsPage />,
       },
       {
         path: 'warehouse-locations',
-        element: <PlaceholderPage title="Warehouse Locations" />,
+        element: <Navigate to="/locations" replace />,
       },
       {
         path: 'receiving',

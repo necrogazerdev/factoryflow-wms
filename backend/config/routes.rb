@@ -4,6 +4,13 @@ Rails.application.routes.draw do
   namespace :api do
     namespace :v1 do
       get "health", to: "health#show"
+
+      resources :units
+      resources :item_categories
+      resources :suppliers
+      resources :warehouses
+      resources :locations
+      resources :items
     end
   end
 end
