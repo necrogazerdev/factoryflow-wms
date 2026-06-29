@@ -10,9 +10,74 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_06_29_190300) do
+ActiveRecord::Schema[7.0].define(version: 2026_06_29_200300) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
+
+  create_table "delivery_items", force: :cascade do |t|
+    t.bigint "delivery_order_id", null: false
+    t.bigint "item_id", null: false
+    t.bigint "unit_id", null: false
+    t.bigint "inventory_id", null: false
+    t.bigint "location_id", null: false
+    t.decimal "requested_quantity", precision: 14, scale: 3, default: "0.0", null: false
+    t.decimal "reserved_quantity", precision: 14, scale: 3, default: "0.0", null: false
+    t.decimal "shipped_quantity", precision: 14, scale: 3, default: "0.0", null: false
+    t.string "lot_number"
+    t.date "expiry_date"
+    t.string "status", default: "pending", null: false
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["delivery_order_id", "item_id"], name: "index_delivery_items_on_delivery_order_id_and_item_id"
+    t.index ["delivery_order_id"], name: "index_delivery_items_on_delivery_order_id"
+    t.index ["inventory_id"], name: "index_delivery_items_on_inventory_id"
+    t.index ["item_id"], name: "index_delivery_items_on_item_id"
+    t.index ["location_id"], name: "index_delivery_items_on_location_id"
+    t.index ["status"], name: "index_delivery_items_on_status"
+    t.index ["unit_id"], name: "index_delivery_items_on_unit_id"
+  end
+
+  create_table "delivery_orders", force: :cascade do |t|
+    t.string "delivery_number", null: false
+    t.string "customer_name", null: false
+    t.string "customer_phone"
+    t.text "delivery_address"
+    t.string "status", default: "draft", null: false
+    t.datetime "reserved_at"
+    t.datetime "shipped_at"
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["delivery_number"], name: "index_delivery_orders_on_delivery_number", unique: true
+    t.index ["status"], name: "index_delivery_orders_on_status"
+  end
+
+  create_table "finished_goods_receipts", force: :cascade do |t|
+    t.string "receipt_number", null: false
+    t.bigint "production_batch_id", null: false
+    t.bigint "finished_good_id", null: false
+    t.bigint "unit_id", null: false
+    t.decimal "target_quantity", precision: 14, scale: 3, default: "0.0", null: false
+    t.decimal "actual_quantity", precision: 14, scale: 3, default: "0.0", null: false
+    t.decimal "production_rejected_quantity", precision: 14, scale: 3, default: "0.0", null: false
+    t.decimal "qc_passed_quantity", precision: 14, scale: 3, default: "0.0", null: false
+    t.decimal "qc_rejected_quantity", precision: 14, scale: 3, default: "0.0", null: false
+    t.string "status", default: "qc_pending", null: false
+    t.string "lot_number"
+    t.date "expiry_date"
+    t.datetime "received_at"
+    t.datetime "qc_completed_at"
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["finished_good_id"], name: "index_finished_goods_receipts_on_finished_good_id"
+    t.index ["lot_number"], name: "index_finished_goods_receipts_on_lot_number"
+    t.index ["production_batch_id"], name: "index_finished_goods_receipts_on_production_batch_id"
+    t.index ["receipt_number"], name: "index_finished_goods_receipts_on_receipt_number", unique: true
+    t.index ["status"], name: "index_finished_goods_receipts_on_status"
+    t.index ["unit_id"], name: "index_finished_goods_receipts_on_unit_id"
+  end
 
   create_table "inventories", force: :cascade do |t|
     t.bigint "item_id", null: false
@@ -308,7 +373,13 @@ ActiveRecord::Schema[7.0].define(version: 2026_06_29_190300) do
     t.datetime "occurred_at", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "finished_goods_receipt_id"
+    t.bigint "delivery_order_id"
+    t.bigint "delivery_item_id"
+    t.index ["delivery_item_id"], name: "index_stock_movements_on_delivery_item_id"
+    t.index ["delivery_order_id"], name: "index_stock_movements_on_delivery_order_id"
     t.index ["destination_location_id"], name: "index_stock_movements_on_destination_location_id"
+    t.index ["finished_goods_receipt_id"], name: "index_stock_movements_on_finished_goods_receipt_id"
     t.index ["inventory_id"], name: "index_stock_movements_on_inventory_id"
     t.index ["item_id"], name: "index_stock_movements_on_item_id"
     t.index ["movement_number"], name: "index_stock_movements_on_movement_number", unique: true
@@ -357,6 +428,14 @@ ActiveRecord::Schema[7.0].define(version: 2026_06_29_190300) do
     t.index ["status"], name: "index_warehouses_on_status"
   end
 
+  add_foreign_key "delivery_items", "delivery_orders"
+  add_foreign_key "delivery_items", "inventories"
+  add_foreign_key "delivery_items", "items"
+  add_foreign_key "delivery_items", "locations"
+  add_foreign_key "delivery_items", "units"
+  add_foreign_key "finished_goods_receipts", "items", column: "finished_good_id"
+  add_foreign_key "finished_goods_receipts", "production_batches"
+  add_foreign_key "finished_goods_receipts", "units"
   add_foreign_key "inventories", "items"
   add_foreign_key "inventories", "locations"
   add_foreign_key "items", "item_categories"
@@ -394,6 +473,9 @@ ActiveRecord::Schema[7.0].define(version: 2026_06_29_190300) do
   add_foreign_key "recipe_materials", "recipes"
   add_foreign_key "recipe_materials", "units"
   add_foreign_key "recipes", "items", column: "finished_good_id"
+  add_foreign_key "stock_movements", "delivery_items"
+  add_foreign_key "stock_movements", "delivery_orders"
+  add_foreign_key "stock_movements", "finished_goods_receipts"
   add_foreign_key "stock_movements", "inventories"
   add_foreign_key "stock_movements", "items"
   add_foreign_key "stock_movements", "locations", column: "destination_location_id"

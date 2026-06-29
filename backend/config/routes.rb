@@ -4,6 +4,7 @@ Rails.application.routes.draw do
   namespace :api do
     namespace :v1 do
       get "health", to: "health#show"
+      get "dashboard/summary", to: "dashboard#summary"
 
       resources :units
       resources :item_categories
@@ -56,6 +57,22 @@ Rails.application.routes.draw do
       resources :production_batches, only: [:index, :show] do
         member do
           post :start
+          post :complete_production
+          post :cancel
+        end
+      end
+
+      resources :finished_goods_receipts, only: [:index, :show] do
+        member do
+          post :final_qc
+          post :cancel
+        end
+      end
+
+      resources :delivery_orders do
+        member do
+          post :reserve
+          post :ship
           post :cancel
         end
       end

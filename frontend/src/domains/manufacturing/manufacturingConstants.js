@@ -48,3 +48,20 @@ export const PRODUCTION_BATCH_STATUSES = [
   { value: 'completed', label: 'Completed' },
   { value: 'cancelled', label: 'Cancelled' },
 ];
+
+
+export const FINISHED_GOODS_RECEIPT_STATUSES = [
+  { value: '', label: 'All Status' },
+  { value: 'qc_pending', label: 'QC Pending' },
+  { value: 'completed', label: 'Completed' },
+  { value: 'rejected', label: 'Rejected' },
+  { value: 'cancelled', label: 'Cancelled' },
+];
+
+export const DELIVERY_ORDER_STATUSES = [
+  { value: '', label: 'All Status' },
+  { value: 'draft', label: 'Draft' },
+  { value: 'reserved', label: 'Reserved' },
+  { value: 'shipped', label: 'Shipped' },
+  { value: 'cancelled', label: 'Cancelled' },
+];

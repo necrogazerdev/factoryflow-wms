@@ -334,3 +334,75 @@ if MaterialIssue.where(production_request: ready_request, status: "issued").none
 end
 
 puts "Done Phase 6. Material Issue Queue: #{MaterialIssue.issue_queue.count}, Material Issues: #{MaterialIssue.count}, Production Batches: #{ProductionBatch.count}"
+
+puts "Seeding Super Sprint Final MVP sample data..."
+
+fg_location = Location.find_by!(warehouse: fg_wh, code: "A-R01-B01")
+ksga_fg = Item.find_by!(sku: "FG-KSGA-250")
+
+# Create an end-to-end sample batch from the ready production request so Final QC and Delivery pages are not empty.
+ready_request.reload
+ready_request.approve! if ready_request.status == "ready"
+
+sample_issue = MaterialIssue.where(production_request: ready_request).where.not(status: "cancelled").first
+unless sample_issue
+  sample_issue = MaterialIssue.create!(production_request: ready_request, notes: "Seeded issue for final MVP demo.")
+  sample_issue.prepare_items!
+end
+
+if sample_issue.status == "draft"
+  begin
+    sample_issue.issue!
+  rescue ActiveRecord::RecordInvalid => error
+    puts "Skipped seeded material issue execution: #{error.record.errors.full_messages.join(', ')}"
+  end
+end
+
+sample_batch = sample_issue.production_batch || ProductionBatch.find_by(production_request: ready_request)
+if sample_batch
+  sample_batch.start! if sample_batch.status == "material_issued"
+
+  if %w[in_progress material_issued].include?(sample_batch.status)
+    sample_batch.complete_production!(
+      actual_quantity: 480,
+      rejected_quantity: 20,
+      lot_number: "LOT-FG-KSGA-DEMO",
+      expiry_date: 6.months.from_now.to_date,
+      notes: "Seeded production output for final MVP demo."
+    )
+  end
+
+  receipt = sample_batch.finished_goods_receipt
+  if receipt&.status == "qc_pending"
+    receipt.apply_final_qc!(
+      passed_quantity: 470,
+      rejected_quantity: 10,
+      location: fg_location,
+      notes: "Seeded final QC result for final MVP demo."
+    )
+  end
+end
+
+fg_inventory = Inventory.finished_goods.active.where(item: ksga_fg).order(created_at: :desc).first
+if fg_inventory && DeliveryOrder.where(delivery_number: "DO-SAMPLE-0001").none?
+  delivery = DeliveryOrder.create!(
+    delivery_number: "DO-SAMPLE-0001",
+    customer_name: "Toko Maju Jaya",
+    customer_phone: "0812-0000-0001",
+    delivery_address: "Jl. Kopi Nusantara No. 8, Yogyakarta",
+    notes: "Seeded finished goods delivery order."
+  )
+
+  delivery.delivery_items.create!(
+    inventory: fg_inventory,
+    item: fg_inventory.item,
+    unit: fg_inventory.item.unit,
+    location: fg_inventory.location,
+    requested_quantity: 120,
+    lot_number: fg_inventory.lot_number,
+    expiry_date: fg_inventory.expiry_date,
+    notes: "Seeded delivery item for demo."
+  )
+end
+
+puts "Done Super Sprint. FGR: #{FinishedGoodsReceipt.count}, Delivery Orders: #{DeliveryOrder.count}, FG Inventory Records: #{Inventory.finished_goods.count}"

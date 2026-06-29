@@ -21,6 +21,8 @@ import RecipesPage from '../domains/manufacturing/RecipesPage.jsx';
 import ProductionRequestsPage from '../domains/manufacturing/ProductionRequestsPage.jsx';
 import MaterialIssuePage from '../domains/material-issue/MaterialIssuePage.jsx';
 import ProductionBatchesPage from '../domains/production-batch/ProductionBatchesPage.jsx';
+import FinishedGoodsReceiptPage from '../domains/finished-goods/FinishedGoodsReceiptPage.jsx';
+import DeliveryOrdersPage from '../domains/delivery/DeliveryOrdersPage.jsx';
 
 const router = createBrowserRouter([
   {
@@ -118,6 +120,10 @@ const router = createBrowserRouter([
         element: <ProductionBatchesPage />,
       },
       {
+        path: 'finished-goods',
+        element: <FinishedGoodsReceiptPage />,
+      },
+      {
         path: 'inventory',
         element: <InventoryListPage />,
       },
@@ -131,7 +137,7 @@ const router = createBrowserRouter([
       },
       {
         path: 'delivery-orders',
-        element: <PlaceholderPage title="Delivery Orders" />,
+        element: <DeliveryOrdersPage />,
       },
       {
         path: 'users',

@@ -7,7 +7,8 @@ module Api
           :finished_good,
           :material_issue,
           production_request: [:finished_good],
-          production_batch_materials: [:item, :unit]
+          production_batch_materials: [:item, :unit],
+          finished_goods_receipt: [:finished_good, :unit]
         ).ordered
         batches = batches.where(status: params[:status]) if params[:status].present?
         batches = batches.where(production_request_id: params[:production_request_id]) if params[:production_request_id].present?
@@ -34,6 +35,23 @@ module Api
         render_validation_error(error.record)
       end
 
+      def complete_production
+        receipt = production_batch.complete_production!(
+          actual_quantity: complete_production_params[:actual_quantity],
+          rejected_quantity: complete_production_params[:rejected_quantity],
+          lot_number: complete_production_params[:lot_number],
+          expiry_date: complete_production_params[:expiry_date],
+          notes: complete_production_params[:notes]
+        )
+
+        render json: {
+          data: serialize_production_batch(production_batch.reload, include_materials: true),
+          finished_goods_receipt: serialize_finished_goods_receipt(receipt.reload)
+        }
+      rescue ActiveRecord::RecordInvalid => error
+        render_validation_error(error.record)
+      end
+
       def cancel
         production_batch.cancel!
         render json: { data: serialize_production_batch(production_batch.reload, include_materials: true) }
@@ -43,13 +61,18 @@ module Api
 
       private
 
+      def complete_production_params
+        params.require(:production_output).permit(:actual_quantity, :rejected_quantity, :lot_number, :expiry_date, :notes)
+      end
+
       def production_batch
         @production_batch ||= ProductionBatch.includes(
           :recipe,
           :finished_good,
           :material_issue,
           production_request: [:finished_good],
-          production_batch_materials: [:item, :unit]
+          production_batch_materials: [:item, :unit],
+          finished_goods_receipt: [:finished_good, :unit]
         ).find(params[:id])
       end
 
@@ -76,7 +99,8 @@ module Api
           recipe: batch.recipe&.as_json(only: [:id, :name, :version, :output_quantity]),
           finished_good: batch.finished_good&.as_json(only: [:id, :sku, :name, :item_type]).merge(
             unit: batch.finished_good&.unit&.as_json(only: [:id, :name, :code])
-          )
+          ),
+          finished_goods_receipt: batch.finished_goods_receipt && serialize_finished_goods_receipt(batch.finished_goods_receipt)
         )
 
         if include_materials
@@ -84,6 +108,32 @@ module Api
         end
 
         payload
+      end
+
+
+      def serialize_finished_goods_receipt(receipt)
+        return nil if receipt.blank?
+
+        receipt.as_json(only: [
+          :id,
+          :receipt_number,
+          :production_batch_id,
+          :finished_good_id,
+          :unit_id,
+          :target_quantity,
+          :actual_quantity,
+          :production_rejected_quantity,
+          :qc_passed_quantity,
+          :qc_rejected_quantity,
+          :status,
+          :lot_number,
+          :expiry_date,
+          :received_at,
+          :qc_completed_at,
+          :notes,
+          :created_at,
+          :updated_at
+        ])
       end
 
       def serialize_batch_material(material)

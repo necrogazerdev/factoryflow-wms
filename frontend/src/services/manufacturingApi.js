@@ -90,8 +90,32 @@ export const manufacturingApi = {
     return response.data?.data;
   },
 
+  async completeProductionBatch(id, payload) {
+    const response = await apiClient.post(`/api/v1/production_batches/${id}/complete_production`, {
+      production_output: payload,
+    });
+    return response.data;
+  },
+
   async cancelProductionBatch(id) {
     const response = await apiClient.post(`/api/v1/production_batches/${id}/cancel`);
+    return response.data?.data;
+  },
+
+  async finishedGoodsReceipts(params = {}) {
+    const response = await apiClient.get('/api/v1/finished_goods_receipts', { params });
+    return response.data?.data || [];
+  },
+
+  async finalQcReceipt(id, payload) {
+    const response = await apiClient.post(`/api/v1/finished_goods_receipts/${id}/final_qc`, {
+      final_qc: payload,
+    });
+    return response.data?.data;
+  },
+
+  async cancelFinishedGoodsReceipt(id) {
+    const response = await apiClient.post(`/api/v1/finished_goods_receipts/${id}/cancel`);
     return response.data?.data;
   },
 };

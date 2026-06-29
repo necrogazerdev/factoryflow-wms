@@ -2,7 +2,7 @@ module Api
   module V1
     class StockMovementsController < ApplicationController
       def index
-        movements = StockMovement.includes(:item, :unit, :source_location, :destination_location, :receiving, :receiving_item).ordered
+        movements = StockMovement.includes(:item, :unit, :source_location, :destination_location, :receiving, :receiving_item, :finished_goods_receipt, :delivery_order, :delivery_item).ordered
         movements = movements.where(movement_type: params[:movement_type]) if params[:movement_type].present?
         movements = movements.where(item_id: params[:item_id]) if params[:item_id].present?
         movements = movements.where(receiving_id: params[:receiving_id]) if params[:receiving_id].present?
@@ -25,7 +25,7 @@ module Api
       private
 
       def stock_movement
-        @stock_movement ||= StockMovement.includes(:item, :unit, :source_location, :destination_location, :receiving, :receiving_item).find(params[:id])
+        @stock_movement ||= StockMovement.includes(:item, :unit, :source_location, :destination_location, :receiving, :receiving_item, :finished_goods_receipt, :delivery_order, :delivery_item).find(params[:id])
       end
 
       def serialize_stock_movement(record)
@@ -40,6 +40,9 @@ module Api
           :destination_location_id,
           :receiving_id,
           :receiving_item_id,
+          :finished_goods_receipt_id,
+          :delivery_order_id,
+          :delivery_item_id,
           :quantity,
           :lot_number,
           :expiry_date,
@@ -54,7 +57,9 @@ module Api
           unit: record.unit&.as_json(only: [:id, :name, :code]),
           source_location: serialize_location(record.source_location),
           destination_location: serialize_location(record.destination_location),
-          receiving: record.receiving&.as_json(only: [:id, :receiving_number, :status])
+          receiving: record.receiving&.as_json(only: [:id, :receiving_number, :status]),
+          finished_goods_receipt: record.finished_goods_receipt&.as_json(only: [:id, :receipt_number, :status]),
+          delivery_order: record.delivery_order&.as_json(only: [:id, :delivery_number, :status])
         )
       end
 
