@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_06_29_150500) do
+ActiveRecord::Schema[7.0].define(version: 2026_06_29_160200) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -59,6 +59,66 @@ ActiveRecord::Schema[7.0].define(version: 2026_06_29_150500) do
     t.index ["warehouse_id"], name: "index_locations_on_warehouse_id"
   end
 
+  create_table "quality_checks", force: :cascade do |t|
+    t.string "qc_number", null: false
+    t.string "qc_type", null: false
+    t.string "result", null: false
+    t.bigint "receiving_id"
+    t.bigint "receiving_item_id"
+    t.bigint "item_id"
+    t.decimal "quantity_checked", precision: 14, scale: 3, default: "0.0", null: false
+    t.decimal "quantity_passed", precision: 14, scale: 3, default: "0.0", null: false
+    t.decimal "quantity_rejected", precision: 14, scale: 3, default: "0.0", null: false
+    t.text "notes"
+    t.datetime "checked_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["checked_at"], name: "index_quality_checks_on_checked_at"
+    t.index ["item_id"], name: "index_quality_checks_on_item_id"
+    t.index ["qc_number"], name: "index_quality_checks_on_qc_number", unique: true
+    t.index ["qc_type"], name: "index_quality_checks_on_qc_type"
+    t.index ["receiving_id"], name: "index_quality_checks_on_receiving_id"
+    t.index ["receiving_item_id"], name: "index_quality_checks_on_receiving_item_id"
+    t.index ["result"], name: "index_quality_checks_on_result"
+  end
+
+  create_table "receiving_items", force: :cascade do |t|
+    t.bigint "receiving_id", null: false
+    t.bigint "item_id", null: false
+    t.bigint "unit_id", null: false
+    t.decimal "expected_quantity", precision: 14, scale: 3, default: "0.0", null: false
+    t.decimal "received_quantity", precision: 14, scale: 3, default: "0.0", null: false
+    t.decimal "accepted_quantity", precision: 14, scale: 3, default: "0.0", null: false
+    t.decimal "rejected_quantity", precision: 14, scale: 3, default: "0.0", null: false
+    t.string "lot_number"
+    t.date "expiry_date"
+    t.string "qc_status", default: "pending", null: false
+    t.text "rejection_note"
+    t.datetime "qc_checked_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["expiry_date"], name: "index_receiving_items_on_expiry_date"
+    t.index ["item_id"], name: "index_receiving_items_on_item_id"
+    t.index ["lot_number"], name: "index_receiving_items_on_lot_number"
+    t.index ["qc_status"], name: "index_receiving_items_on_qc_status"
+    t.index ["receiving_id"], name: "index_receiving_items_on_receiving_id"
+    t.index ["unit_id"], name: "index_receiving_items_on_unit_id"
+  end
+
+  create_table "receivings", force: :cascade do |t|
+    t.string "receiving_number", null: false
+    t.bigint "supplier_id", null: false
+    t.date "received_date", null: false
+    t.string "status", default: "draft", null: false
+    t.text "remarks"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["received_date"], name: "index_receivings_on_received_date"
+    t.index ["receiving_number"], name: "index_receivings_on_receiving_number", unique: true
+    t.index ["status"], name: "index_receivings_on_status"
+    t.index ["supplier_id"], name: "index_receivings_on_supplier_id"
+  end
+
   create_table "suppliers", force: :cascade do |t|
     t.string "name", null: false
     t.string "code", null: false
@@ -98,4 +158,11 @@ ActiveRecord::Schema[7.0].define(version: 2026_06_29_150500) do
   add_foreign_key "items", "item_categories"
   add_foreign_key "items", "units"
   add_foreign_key "locations", "warehouses"
+  add_foreign_key "quality_checks", "items"
+  add_foreign_key "quality_checks", "receiving_items"
+  add_foreign_key "quality_checks", "receivings"
+  add_foreign_key "receiving_items", "items"
+  add_foreign_key "receiving_items", "receivings"
+  add_foreign_key "receiving_items", "units"
+  add_foreign_key "receivings", "suppliers"
 end

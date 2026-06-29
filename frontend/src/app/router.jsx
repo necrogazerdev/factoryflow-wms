@@ -10,6 +10,10 @@ import ItemsPage from '../domains/master-data/ItemsPage.jsx';
 import SuppliersPage from '../domains/master-data/SuppliersPage.jsx';
 import WarehousesPage from '../domains/master-data/WarehousesPage.jsx';
 import LocationsPage from '../domains/master-data/LocationsPage.jsx';
+import ReceivingListPage from '../domains/receiving/ReceivingListPage.jsx';
+import ReceivingFormPage from '../domains/receiving/ReceivingFormPage.jsx';
+import ReceivingDetailPage from '../domains/receiving/ReceivingDetailPage.jsx';
+import IncomingQcPage from '../domains/qc/IncomingQcPage.jsx';
 
 const router = createBrowserRouter([
   {
@@ -68,11 +72,19 @@ const router = createBrowserRouter([
       },
       {
         path: 'receiving',
-        element: <PlaceholderPage title="Raw Material Receiving" />,
+        element: <ReceivingListPage />,
+      },
+      {
+        path: 'receiving/new',
+        element: <ReceivingFormPage />,
+      },
+      {
+        path: 'receiving/:id',
+        element: <ReceivingDetailPage />,
       },
       {
         path: 'qc',
-        element: <PlaceholderPage title="Quality Control" />,
+        element: <IncomingQcPage />,
       },
       {
         path: 'production',

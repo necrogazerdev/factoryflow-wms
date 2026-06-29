@@ -84,3 +84,52 @@ items.each do |attributes|
 end
 
 puts "Done. Units: #{Unit.count}, Categories: #{ItemCategory.count}, Suppliers: #{Supplier.count}, Warehouses: #{Warehouse.count}, Locations: #{Location.count}, Items: #{Item.count}"
+
+puts "Seeding Phase 3 receiving and incoming QC sample data..."
+
+coffee_supplier = Supplier.find_by!(code: "SUP-KOPI")
+syrup_supplier = Supplier.find_by!(code: "SUP-SYRUP")
+packaging_supplier = Supplier.find_by!(code: "SUP-PACK")
+
+espresso = Item.find_by!(sku: "RM-ESP-001")
+gula_aren = Item.find_by!(sku: "RM-PALM-001")
+bottle = Item.find_by!(sku: "PM-BTL-250")
+cap = Item.find_by!(sku: "PM-CAP-001")
+
+sample_receiving = Receiving.find_or_initialize_by(receiving_number: "RCV-SAMPLE-0001")
+sample_receiving.assign_attributes(
+  supplier: coffee_supplier,
+  received_date: Date.current,
+  status: "qc_pending",
+  remarks: "Sample receiving for incoming QC flow."
+)
+sample_receiving.save!
+
+[
+  { item: espresso, unit: espresso.unit, expected_quantity: 25, received_quantity: 25, lot_number: "LOT-ESP-001", expiry_date: 6.months.from_now.to_date },
+  { item: gula_aren, unit: gula_aren.unit, expected_quantity: 20, received_quantity: 18, lot_number: "LOT-GA-001", expiry_date: 8.months.from_now.to_date }
+].each do |attributes|
+  receiving_item = ReceivingItem.find_or_initialize_by(receiving: sample_receiving, item: attributes[:item])
+  receiving_item.assign_attributes(attributes.merge(qc_status: "pending"))
+  receiving_item.save!
+end
+
+packaging_receiving = Receiving.find_or_initialize_by(receiving_number: "RCV-SAMPLE-0002")
+packaging_receiving.assign_attributes(
+  supplier: packaging_supplier,
+  received_date: Date.current,
+  status: "draft",
+  remarks: "Draft packaging receiving for bottle and cap materials."
+)
+packaging_receiving.save!
+
+[
+  { item: bottle, unit: bottle.unit, expected_quantity: 1_000, received_quantity: 1_000 },
+  { item: cap, unit: cap.unit, expected_quantity: 1_000, received_quantity: 1_000 }
+].each do |attributes|
+  receiving_item = ReceivingItem.find_or_initialize_by(receiving: packaging_receiving, item: attributes[:item])
+  receiving_item.assign_attributes(attributes.merge(qc_status: "pending"))
+  receiving_item.save!
+end
+
+puts "Done Phase 3. Receivings: #{Receiving.count}, Receiving Items: #{ReceivingItem.count}, Quality Checks: #{QualityCheck.count}"

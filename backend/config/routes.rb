@@ -11,6 +11,21 @@ Rails.application.routes.draw do
       resources :warehouses
       resources :locations
       resources :items
+
+      resources :receivings do
+        member do
+          post :submit
+          post :cancel
+        end
+      end
+
+      resources :receiving_items, only: [:show, :create, :update, :destroy] do
+        member do
+          post :incoming_qc
+        end
+      end
+
+      resources :quality_checks, only: [:index, :show]
     end
   end
 end

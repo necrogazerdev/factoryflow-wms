@@ -505,3 +505,107 @@ body {
     width: 100%;
   }
 }
+
+.page-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.operation-page .stats-grid {
+  margin-bottom: 18px;
+}
+
+.receiving-summary-grid .stat-card strong {
+  font-size: 1.25rem;
+}
+
+.receiving-item-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.receiving-item-row {
+  display: grid;
+  grid-template-columns: minmax(260px, 1.4fr) repeat(4, minmax(130px, 1fr)) auto;
+  gap: 12px;
+  align-items: end;
+  padding: 14px;
+  border: 1px solid var(--ff-border);
+  border-radius: 16px;
+  background: #fffaf4;
+}
+
+.receiving-item-row small,
+.incoming-qc-table td span {
+  display: block;
+  margin-top: 4px;
+  color: var(--ff-muted);
+  font-size: 0.78rem;
+}
+
+.receiving-row-action {
+  display: flex;
+  align-items: end;
+  justify-content: flex-end;
+  min-height: 38px;
+}
+
+.qc-actions {
+  flex-wrap: nowrap;
+}
+
+.status-badge.draft,
+.status-badge.pending,
+.status-badge.qc_pending {
+  background: #f2e6d8;
+  color: #8b5e34;
+}
+
+.status-badge.received,
+.status-badge.partial_passed,
+.status-badge.partially_accepted {
+  background: #fff3cd;
+  color: #856404;
+}
+
+.status-badge.passed,
+.status-badge.qc_completed,
+.status-badge.completed {
+  background: #d1e7dd;
+  color: #0f5132;
+}
+
+.status-badge.rejected,
+.status-badge.cancelled {
+  background: #f8d7da;
+  color: #842029;
+}
+
+@media (max-width: 1280px) {
+  .receiving-item-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .receiving-row-action {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 640px) {
+  .page-actions {
+    width: 100%;
+    justify-content: stretch;
+  }
+
+  .page-actions .btn {
+    flex: 1;
+  }
+
+  .receiving-item-row {
+    grid-template-columns: 1fr;
+  }
+}
