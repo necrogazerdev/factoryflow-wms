@@ -2,7 +2,7 @@ import { NavLink } from 'react-router-dom';
 
 const menuGroups = [
   {
-    label: 'Main',
+    label: 'Overview',
     items: [{ label: 'Dashboard', path: '/dashboard' }],
   },
   {
@@ -17,21 +17,34 @@ const menuGroups = [
     ],
   },
   {
-    label: 'Operations',
+    label: 'Warehouse',
     items: [
       { label: 'Raw Material Receiving', path: '/receiving' },
       { label: 'Incoming QC', path: '/qc' },
       { label: 'Put Away', path: '/put-away' },
       { label: 'Inventory', path: '/inventory' },
       { label: 'Stock Movement', path: '/stock-movement' },
+    ],
+  },
+  {
+    label: 'Manufacturing',
+    items: [
       { label: 'Recipe / BOM', path: '/recipes' },
       { label: 'Production Requests', path: '/production-requests' },
       { label: 'Material Issue', path: '/material-issue' },
       { label: 'Production Batches', path: '/production-batches' },
       { label: 'FG Receipt & Final QC', path: '/finished-goods' },
-      { label: 'Delivery Orders', path: '/delivery-orders' },
-      { label: 'Users', path: '/users' },
     ],
+  },
+  {
+    label: 'Outbound',
+    items: [
+      { label: 'Delivery Orders', path: '/delivery-orders' },
+    ],
+  },
+  {
+    label: 'System',
+    items: [{ label: 'Users', path: '/users' }],
   },
 ];
 
@@ -46,7 +59,7 @@ function Sidebar() {
         </div>
       </div>
 
-      <nav className="sidebar-menu">
+      <nav className="sidebar-menu" aria-label="Main navigation">
         {menuGroups.map((group) => (
           <div className="sidebar-group" key={group.label}>
             <span className="sidebar-group-label">{group.label}</span>
