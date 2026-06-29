@@ -17,6 +17,8 @@ import IncomingQcPage from '../domains/qc/IncomingQcPage.jsx';
 import PutAwayPage from '../domains/put-away/PutAwayPage.jsx';
 import InventoryListPage from '../domains/inventory/InventoryListPage.jsx';
 import StockMovementPage from '../domains/stock-movement/StockMovementPage.jsx';
+import RecipesPage from '../domains/manufacturing/RecipesPage.jsx';
+import ProductionRequestsPage from '../domains/manufacturing/ProductionRequestsPage.jsx';
 
 const router = createBrowserRouter([
   {
@@ -94,8 +96,16 @@ const router = createBrowserRouter([
         element: <PutAwayPage />,
       },
       {
+        path: 'recipes',
+        element: <RecipesPage />,
+      },
+      {
+        path: 'production-requests',
+        element: <ProductionRequestsPage />,
+      },
+      {
         path: 'production',
-        element: <PlaceholderPage title="Production" />,
+        element: <ProductionRequestsPage />,
       },
       {
         path: 'inventory',

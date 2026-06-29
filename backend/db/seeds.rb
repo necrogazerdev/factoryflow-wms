@@ -157,3 +157,165 @@ if sample_gula_item&.qc_status == "pending"
 end
 
 puts "Done Phase 4. Put Away Queue: #{ReceivingItem.put_away_queue.count}, Inventories: #{Inventory.count}, Stock Movements: #{StockMovement.count}"
+
+puts "Seeding Phase 5 Recipe/BOM and Production Request sample data..."
+
+raw_location = Location.find_by!(warehouse: raw_wh, code: "A-R01-B01")
+cold_location = Location.find_by!(warehouse: raw_wh, code: "COLD-R01-B01")
+packaging_location = Location.find_by!(warehouse: raw_wh, code: "A-R01-B02")
+
+inventory_seed = [
+  ["RM-ESP-001", cold_location, 120, "LOT-ESP-DEMO", 6.months.from_now.to_date],
+  ["RM-WTR-001", raw_location, 600, nil, nil],
+  ["RM-MILK-001", cold_location, 200, "LOT-MILK-DEMO", 2.months.from_now.to_date],
+  ["RM-PALM-001", raw_location, 40, "LOT-PALM-DEMO", 8.months.from_now.to_date],
+  ["RM-SUGAR-001", raw_location, 40, "LOT-SUGAR-DEMO", 8.months.from_now.to_date],
+  ["RM-RUMS-001", raw_location, 15, "LOT-RUM-DEMO", 8.months.from_now.to_date],
+  ["RM-HZNT-001", raw_location, 20, "LOT-HZNT-DEMO", 8.months.from_now.to_date],
+  ["RM-ORNG-001", raw_location, 5, "LOT-ORNG-DEMO", 8.months.from_now.to_date],
+  ["PM-BTL-250", packaging_location, 2500, nil, nil],
+  ["PM-CAP-001", packaging_location, 2500, nil, nil],
+  ["PM-LBL-KSGA", packaging_location, 1000, nil, nil],
+  ["PM-LBL-KSRM", packaging_location, 1000, nil, nil],
+  ["PM-LBL-KSOG", packaging_location, 1000, nil, nil],
+  ["PM-LBL-AMRC", packaging_location, 1000, nil, nil],
+  ["PM-LBL-LBCK", packaging_location, 1000, nil, nil],
+  ["PM-LBL-KSHZ", packaging_location, 1000, nil, nil],
+  ["PM-LBL-AMOJ", packaging_location, 400, nil, nil],
+  ["PM-BOX-024", packaging_location, 200, nil, nil]
+]
+
+inventory_seed.each do |sku, location, quantity, lot_number, expiry_date|
+  item = Item.find_by!(sku: sku)
+  inventory = Inventory.find_or_initialize_by(
+    item: item,
+    location: location,
+    lot_number: lot_number,
+    expiry_date: expiry_date,
+    status: "active"
+  )
+  inventory.assign_attributes(
+    inventory_type: item.item_type,
+    available_quantity: quantity,
+    reserved_quantity: 0,
+    damaged_quantity: 0
+  )
+  inventory.save!
+end
+
+def upsert_recipe(finished_good_sku, name, materials)
+  finished_good = Item.find_by!(sku: finished_good_sku)
+  recipe = Recipe.find_or_initialize_by(finished_good: finished_good, version: "v1")
+  recipe.assign_attributes(
+    name: name,
+    output_quantity: 1,
+    status: "active",
+    notes: "Default recipe per 1 bottle for FactoryFlow MVP."
+  )
+  recipe.save!
+
+  materials.each do |material_sku, quantity, role|
+    material_item = Item.find_by!(sku: material_sku)
+    recipe_material = RecipeMaterial.find_or_initialize_by(recipe: recipe, material_item: material_item)
+    recipe_material.assign_attributes(
+      unit: material_item.unit,
+      quantity: quantity,
+      material_role: role,
+      notes: nil
+    )
+    recipe_material.save!
+  end
+
+  recipe
+end
+
+recipes = {
+  ksga: upsert_recipe("FG-KSGA-250", "Kopi Susu Gula Aren 250ml Recipe", [
+    ["RM-ESP-001", 0.040, "main_ingredient"],
+    ["RM-MILK-001", 0.160, "liquid_base"],
+    ["RM-PALM-001", 0.030, "sweetener"],
+    ["RM-WTR-001", 0.020, "liquid_base"],
+    ["PM-BTL-250", 1, "packaging"],
+    ["PM-CAP-001", 1, "packaging"],
+    ["PM-LBL-KSGA", 1, "label"]
+  ]),
+  ksrm: upsert_recipe("FG-KSRM-250", "Kopi Susu Rum 250ml Recipe", [
+    ["RM-ESP-001", 0.040, "main_ingredient"],
+    ["RM-MILK-001", 0.160, "liquid_base"],
+    ["RM-RUMS-001", 0.025, "flavoring"],
+    ["RM-SUGAR-001", 0.010, "sweetener"],
+    ["RM-WTR-001", 0.015, "liquid_base"],
+    ["PM-BTL-250", 1, "packaging"],
+    ["PM-CAP-001", 1, "packaging"],
+    ["PM-LBL-KSRM", 1, "label"]
+  ]),
+  ksog: upsert_recipe("FG-KSOG-250", "Kopi Susu Original 250ml Recipe", [
+    ["RM-ESP-001", 0.040, "main_ingredient"],
+    ["RM-MILK-001", 0.170, "liquid_base"],
+    ["RM-SUGAR-001", 0.025, "sweetener"],
+    ["RM-WTR-001", 0.015, "liquid_base"],
+    ["PM-BTL-250", 1, "packaging"],
+    ["PM-CAP-001", 1, "packaging"],
+    ["PM-LBL-KSOG", 1, "label"]
+  ]),
+  amrc: upsert_recipe("FG-AMRC-250", "Americano 250ml Recipe", [
+    ["RM-ESP-001", 0.050, "main_ingredient"],
+    ["RM-WTR-001", 0.200, "liquid_base"],
+    ["PM-BTL-250", 1, "packaging"],
+    ["PM-CAP-001", 1, "packaging"],
+    ["PM-LBL-AMRC", 1, "label"]
+  ]),
+  lbck: upsert_recipe("FG-LBCK-250", "Long Black 250ml Recipe", [
+    ["RM-ESP-001", 0.060, "main_ingredient"],
+    ["RM-WTR-001", 0.190, "liquid_base"],
+    ["PM-BTL-250", 1, "packaging"],
+    ["PM-CAP-001", 1, "packaging"],
+    ["PM-LBL-LBCK", 1, "label"]
+  ]),
+  kshz: upsert_recipe("FG-KSHZ-250", "Kopi Susu Hazelnut 250ml Recipe", [
+    ["RM-ESP-001", 0.040, "main_ingredient"],
+    ["RM-MILK-001", 0.160, "liquid_base"],
+    ["RM-HZNT-001", 0.025, "flavoring"],
+    ["RM-SUGAR-001", 0.010, "sweetener"],
+    ["RM-WTR-001", 0.015, "liquid_base"],
+    ["PM-BTL-250", 1, "packaging"],
+    ["PM-CAP-001", 1, "packaging"],
+    ["PM-LBL-KSHZ", 1, "label"]
+  ]),
+  amoj: upsert_recipe("FG-AMOJ-250", "Americano Orange Syrup 250ml Recipe", [
+    ["RM-ESP-001", 0.050, "main_ingredient"],
+    ["RM-WTR-001", 0.175, "liquid_base"],
+    ["RM-ORNG-001", 0.025, "flavoring"],
+    ["PM-BTL-250", 1, "packaging"],
+    ["PM-CAP-001", 1, "packaging"],
+    ["PM-LBL-AMOJ", 1, "label"]
+  ])
+}
+
+ready_request = ProductionRequest.find_or_initialize_by(request_number: "PR-SAMPLE-0001")
+ready_request.assign_attributes(
+  recipe: recipes[:ksga],
+  finished_good: recipes[:ksga].finished_good,
+  target_quantity: 500,
+  requested_date: Date.current,
+  planned_start_date: 2.days.from_now.to_date,
+  status: "draft",
+  notes: "Seeded production request with enough material stock."
+)
+ready_request.save!
+ready_request.refresh_material_requirements!
+
+shortage_request = ProductionRequest.find_or_initialize_by(request_number: "PR-SAMPLE-0002")
+shortage_request.assign_attributes(
+  recipe: recipes[:amoj],
+  finished_good: recipes[:amoj].finished_good,
+  target_quantity: 400,
+  requested_date: Date.current,
+  planned_start_date: 3.days.from_now.to_date,
+  status: "draft",
+  notes: "Seeded production request with orange syrup shortage."
+)
+shortage_request.save!
+shortage_request.refresh_material_requirements!
+
+puts "Done Phase 5. Recipes: #{Recipe.count}, Recipe Materials: #{RecipeMaterial.count}, Production Requests: #{ProductionRequest.count}"
