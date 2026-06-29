@@ -3,60 +3,88 @@ import { NavLink } from 'react-router-dom';
 const menuGroups = [
   {
     label: 'Overview',
-    items: [{ label: 'Dashboard', path: '/dashboard' }],
+    items: [{ label: 'Dashboard', path: '/dashboard', icon: 'grid' }],
   },
   {
     label: 'Master Data',
     items: [
-      { label: 'Units', path: '/units' },
-      { label: 'Item Categories', path: '/item-categories' },
-      { label: 'Items', path: '/items' },
-      { label: 'Suppliers', path: '/suppliers' },
-      { label: 'Warehouses', path: '/warehouses' },
-      { label: 'Locations', path: '/locations' },
+      { label: 'Units', path: '/units', icon: 'ruler' },
+      { label: 'Item Categories', path: '/item-categories', icon: 'layers' },
+      { label: 'Items', path: '/items', icon: 'box' },
+      { label: 'Suppliers', path: '/suppliers', icon: 'truck' },
+      { label: 'Warehouses', path: '/warehouses', icon: 'warehouse' },
+      { label: 'Locations', path: '/locations', icon: 'pin' },
     ],
   },
   {
     label: 'Warehouse',
     items: [
-      { label: 'Raw Material Receiving', path: '/receiving' },
-      { label: 'Incoming QC', path: '/qc' },
-      { label: 'Put Away', path: '/put-away' },
-      { label: 'Inventory', path: '/inventory' },
-      { label: 'Stock Movement', path: '/stock-movement' },
+      { label: 'Raw Material Receiving', path: '/receiving', icon: 'download' },
+      { label: 'Incoming QC', path: '/qc', icon: 'check' },
+      { label: 'Put Away', path: '/put-away', icon: 'archive' },
+      { label: 'Inventory', path: '/inventory', icon: 'stack' },
+      { label: 'Stock Movement', path: '/stock-movement', icon: 'activity' },
     ],
   },
   {
     label: 'Manufacturing',
     items: [
-      { label: 'Recipe / BOM', path: '/recipes' },
-      { label: 'Production Requests', path: '/production-requests' },
-      { label: 'Material Issue', path: '/material-issue' },
-      { label: 'Production Batches', path: '/production-batches' },
-      { label: 'FG Receipt & Final QC', path: '/finished-goods' },
+      { label: 'Recipe / BOM', path: '/recipes', icon: 'recipe' },
+      { label: 'Production Requests', path: '/production-requests', icon: 'clipboard' },
+      { label: 'Material Issue', path: '/material-issue', icon: 'send' },
+      { label: 'Production Batches', path: '/production-batches', icon: 'settings' },
+      { label: 'FG Receipt & Final QC', path: '/finished-goods', icon: 'spark' },
     ],
   },
   {
     label: 'Outbound',
     items: [
-      { label: 'Delivery Orders', path: '/delivery-orders' },
+      { label: 'Delivery Orders', path: '/delivery-orders', icon: 'route' },
     ],
   },
   {
     label: 'System',
-    items: [{ label: 'Users', path: '/users' }],
+    items: [{ label: 'Users', path: '/users', icon: 'users' }],
   },
 ];
 
+const iconMap = {
+  activity: '↔',
+  archive: '▣',
+  box: '□',
+  check: '✓',
+  clipboard: '▤',
+  download: '↓',
+  grid: '▦',
+  layers: '▥',
+  pin: '⌖',
+  recipe: '✧',
+  route: '➜',
+  ruler: '⌁',
+  send: '↗',
+  settings: '⚙',
+  spark: '✦',
+  stack: '▰',
+  truck: '▸',
+  users: '◉',
+  warehouse: '⌂',
+};
+
 function Sidebar() {
   return (
-    <aside className="sidebar">
+    <aside className="sidebar mazer-sidebar">
       <div className="sidebar-brand">
         <div className="brand-mark">FF</div>
         <div>
           <h1>FactoryFlow</h1>
           <span>Manufacturing WMS</span>
         </div>
+      </div>
+
+      <div className="sidebar-summary-card">
+        <span>Final MVP</span>
+        <strong>Coffee Manufacturing Flow</strong>
+        <small>Receiving → QC → Production → Delivery</small>
       </div>
 
       <nav className="sidebar-menu" aria-label="Main navigation">
@@ -71,7 +99,8 @@ function Sidebar() {
                   isActive ? 'sidebar-link active' : 'sidebar-link'
                 }
               >
-                {item.label}
+                <span className="sidebar-icon" aria-hidden="true">{iconMap[item.icon]}</span>
+                <span>{item.label}</span>
               </NavLink>
             ))}
           </div>

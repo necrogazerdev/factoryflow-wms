@@ -257,3 +257,9 @@ FactoryFlow WMS demonstrates full-stack capability across:
 - Inventory and stock movement logic
 - Manufacturing-lite workflow design
 - End-to-end operational flow implementation
+
+## UI Template Migration
+
+FactoryFlow WMS now uses a Mazer-inspired dashboard UI layer. The migration focuses on presentation only: layout, sidebar grouping, navbar, stat cards, tables, badges, and responsive polish. No backend APIs, database schema, business logic, or route paths are changed by this UI template migration.
+
+See `docs/ui-template-migration.md` for validation notes.
