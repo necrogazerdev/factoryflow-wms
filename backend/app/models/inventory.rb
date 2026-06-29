@@ -17,6 +17,7 @@ class Inventory < ApplicationRecord
   scope :ordered, -> { joins(:item).order("items.sku ASC", expiry_date: :asc, created_at: :asc) }
   scope :active, -> { where(status: "active") }
   scope :raw_materials, -> { where(inventory_type: %w[raw_material packaging_material]) }
+  scope :finished_goods, -> { where(inventory_type: "finished_good") }
 
   def total_quantity
     available_quantity + reserved_quantity + damaged_quantity

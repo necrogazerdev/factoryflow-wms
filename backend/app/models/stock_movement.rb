@@ -6,6 +6,9 @@ class StockMovement < ApplicationRecord
   belongs_to :destination_location, class_name: "Location", optional: true
   belongs_to :receiving, optional: true
   belongs_to :receiving_item, optional: true
+  belongs_to :finished_goods_receipt, optional: true
+  belongs_to :delivery_order, optional: true
+  belongs_to :delivery_item, optional: true
 
   MOVEMENT_TYPES = %w[
     receiving
@@ -16,6 +19,9 @@ class StockMovement < ApplicationRecord
     production_output
     final_qc_pass
     final_qc_reject
+    delivery_reserved
+    delivery_shipped
+    cancelled_reservation
     reserved
     shipped
     adjustment

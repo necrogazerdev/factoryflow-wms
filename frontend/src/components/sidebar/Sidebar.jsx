@@ -28,6 +28,7 @@ const menuGroups = [
       { label: 'Production Requests', path: '/production-requests' },
       { label: 'Material Issue', path: '/material-issue' },
       { label: 'Production Batches', path: '/production-batches' },
+      { label: 'FG Receipt & Final QC', path: '/finished-goods' },
       { label: 'Delivery Orders', path: '/delivery-orders' },
       { label: 'Users', path: '/users' },
     ],
