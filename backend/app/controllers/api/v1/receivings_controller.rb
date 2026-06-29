@@ -120,7 +120,8 @@ module Api
           total_items: receiving_record.receiving_items.size,
           total_received_quantity: receiving_record.receiving_items.sum(&:received_quantity),
           total_accepted_quantity: receiving_record.receiving_items.sum(&:accepted_quantity),
-          total_rejected_quantity: receiving_record.receiving_items.sum(&:rejected_quantity)
+          total_rejected_quantity: receiving_record.receiving_items.sum(&:rejected_quantity),
+          total_put_away_quantity: receiving_record.receiving_items.sum(&:put_away_quantity)
         )
 
         if include_items
@@ -142,6 +143,9 @@ module Api
           :received_quantity,
           :accepted_quantity,
           :rejected_quantity,
+          :put_away_quantity,
+          :put_away_status,
+          :put_away_completed_at,
           :lot_number,
           :expiry_date,
           :qc_status,
@@ -150,6 +154,7 @@ module Api
           :created_at,
           :updated_at
         ]).merge(
+          remaining_put_away_quantity: receiving_item.remaining_put_away_quantity,
           item: receiving_item.item&.as_json(only: [:id, :sku, :name, :item_type, :track_lot, :track_expiry]),
           unit: receiving_item.unit&.as_json(only: [:id, :name, :code])
         )

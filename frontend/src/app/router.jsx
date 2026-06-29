@@ -14,6 +14,9 @@ import ReceivingListPage from '../domains/receiving/ReceivingListPage.jsx';
 import ReceivingFormPage from '../domains/receiving/ReceivingFormPage.jsx';
 import ReceivingDetailPage from '../domains/receiving/ReceivingDetailPage.jsx';
 import IncomingQcPage from '../domains/qc/IncomingQcPage.jsx';
+import PutAwayPage from '../domains/put-away/PutAwayPage.jsx';
+import InventoryListPage from '../domains/inventory/InventoryListPage.jsx';
+import StockMovementPage from '../domains/stock-movement/StockMovementPage.jsx';
 
 const router = createBrowserRouter([
   {
@@ -87,16 +90,24 @@ const router = createBrowserRouter([
         element: <IncomingQcPage />,
       },
       {
+        path: 'put-away',
+        element: <PutAwayPage />,
+      },
+      {
         path: 'production',
         element: <PlaceholderPage title="Production" />,
       },
       {
         path: 'inventory',
-        element: <PlaceholderPage title="Inventory" />,
+        element: <InventoryListPage />,
       },
       {
         path: 'stock-movement',
-        element: <PlaceholderPage title="Stock Movement" />,
+        element: <StockMovementPage />,
+      },
+      {
+        path: 'stock-movements',
+        element: <StockMovementPage />,
       },
       {
         path: 'delivery-orders',

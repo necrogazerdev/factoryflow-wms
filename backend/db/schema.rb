@@ -10,9 +10,28 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_06_29_160200) do
+ActiveRecord::Schema[7.0].define(version: 2026_06_29_170200) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
+
+  create_table "inventories", force: :cascade do |t|
+    t.bigint "item_id", null: false
+    t.bigint "location_id", null: false
+    t.string "inventory_type", default: "raw_material", null: false
+    t.decimal "available_quantity", precision: 14, scale: 3, default: "0.0", null: false
+    t.decimal "reserved_quantity", precision: 14, scale: 3, default: "0.0", null: false
+    t.decimal "damaged_quantity", precision: 14, scale: 3, default: "0.0", null: false
+    t.string "lot_number"
+    t.date "expiry_date"
+    t.string "status", default: "active", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["inventory_type"], name: "index_inventories_on_inventory_type"
+    t.index ["item_id", "location_id", "lot_number", "expiry_date", "status"], name: "idx_inventory_item_location_lot_expiry_status"
+    t.index ["item_id"], name: "index_inventories_on_item_id"
+    t.index ["location_id"], name: "index_inventories_on_location_id"
+    t.index ["status"], name: "index_inventories_on_status"
+  end
 
   create_table "item_categories", force: :cascade do |t|
     t.string "name", null: false
@@ -97,9 +116,13 @@ ActiveRecord::Schema[7.0].define(version: 2026_06_29_160200) do
     t.datetime "qc_checked_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.decimal "put_away_quantity", precision: 14, scale: 3, default: "0.0", null: false
+    t.string "put_away_status", default: "pending", null: false
+    t.datetime "put_away_completed_at"
     t.index ["expiry_date"], name: "index_receiving_items_on_expiry_date"
     t.index ["item_id"], name: "index_receiving_items_on_item_id"
     t.index ["lot_number"], name: "index_receiving_items_on_lot_number"
+    t.index ["put_away_status"], name: "index_receiving_items_on_put_away_status"
     t.index ["qc_status"], name: "index_receiving_items_on_qc_status"
     t.index ["receiving_id"], name: "index_receiving_items_on_receiving_id"
     t.index ["unit_id"], name: "index_receiving_items_on_unit_id"
@@ -117,6 +140,38 @@ ActiveRecord::Schema[7.0].define(version: 2026_06_29_160200) do
     t.index ["receiving_number"], name: "index_receivings_on_receiving_number", unique: true
     t.index ["status"], name: "index_receivings_on_status"
     t.index ["supplier_id"], name: "index_receivings_on_supplier_id"
+  end
+
+  create_table "stock_movements", force: :cascade do |t|
+    t.string "movement_number", null: false
+    t.string "movement_type", null: false
+    t.bigint "item_id", null: false
+    t.bigint "unit_id", null: false
+    t.bigint "inventory_id"
+    t.bigint "source_location_id"
+    t.bigint "destination_location_id"
+    t.bigint "receiving_id"
+    t.bigint "receiving_item_id"
+    t.decimal "quantity", precision: 14, scale: 3, default: "0.0", null: false
+    t.string "lot_number"
+    t.date "expiry_date"
+    t.string "reference_type"
+    t.bigint "reference_id"
+    t.text "notes"
+    t.datetime "occurred_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["destination_location_id"], name: "index_stock_movements_on_destination_location_id"
+    t.index ["inventory_id"], name: "index_stock_movements_on_inventory_id"
+    t.index ["item_id"], name: "index_stock_movements_on_item_id"
+    t.index ["movement_number"], name: "index_stock_movements_on_movement_number", unique: true
+    t.index ["movement_type"], name: "index_stock_movements_on_movement_type"
+    t.index ["occurred_at"], name: "index_stock_movements_on_occurred_at"
+    t.index ["receiving_id"], name: "index_stock_movements_on_receiving_id"
+    t.index ["receiving_item_id"], name: "index_stock_movements_on_receiving_item_id"
+    t.index ["reference_type", "reference_id"], name: "index_stock_movements_on_reference_type_and_reference_id"
+    t.index ["source_location_id"], name: "index_stock_movements_on_source_location_id"
+    t.index ["unit_id"], name: "index_stock_movements_on_unit_id"
   end
 
   create_table "suppliers", force: :cascade do |t|
@@ -155,6 +210,8 @@ ActiveRecord::Schema[7.0].define(version: 2026_06_29_160200) do
     t.index ["status"], name: "index_warehouses_on_status"
   end
 
+  add_foreign_key "inventories", "items"
+  add_foreign_key "inventories", "locations"
   add_foreign_key "items", "item_categories"
   add_foreign_key "items", "units"
   add_foreign_key "locations", "warehouses"
@@ -165,4 +222,11 @@ ActiveRecord::Schema[7.0].define(version: 2026_06_29_160200) do
   add_foreign_key "receiving_items", "receivings"
   add_foreign_key "receiving_items", "units"
   add_foreign_key "receivings", "suppliers"
+  add_foreign_key "stock_movements", "inventories"
+  add_foreign_key "stock_movements", "items"
+  add_foreign_key "stock_movements", "locations", column: "destination_location_id"
+  add_foreign_key "stock_movements", "locations", column: "source_location_id"
+  add_foreign_key "stock_movements", "receiving_items"
+  add_foreign_key "stock_movements", "receivings"
+  add_foreign_key "stock_movements", "units"
 end
